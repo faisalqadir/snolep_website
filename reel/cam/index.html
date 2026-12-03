@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Asian Museum reel</title>
+<!-- A light, sped-up cut of the CAM website film (brag-video-html), played inside the work card on hover.
+     The 1920 x 1080 stage is scaled to fit. The parent page sends "play" and "stop" by postMessage. -->
+<style>
+@font-face{font-family:'Cormorant Garamond';font-weight:500;src:url('CormorantGaramond-500-normal.woff2') format('woff2');font-display:block}
+@font-face{font-family:'Manrope';font-weight:600;src:url('Manrope-600-normal.woff2') format('woff2');font-display:block}
+:root{ --bg:#2c1c22; --wine:#54333f; --amber:#d28541; --light:#f7f4f0; --muted:rgba(247,244,240,.62); }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ width:100%; height:100%; overflow:hidden; background:#2c1c22; }
+#stage{ position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; transform-origin:0 0; font-family:Manrope, sans-serif; font-weight:600; color:var(--light);
+  background:radial-gradient(ellipse 75% 65% at 68% 30%, rgba(120,76,92,.55), transparent 72%), radial-gradient(ellipse 55% 55% at 12% 88%, rgba(210,133,65,.14), transparent 72%), var(--bg); }
+.serif{ font-family:"Cormorant Garamond", serif; font-weight:500; letter-spacing:-.01em; }
+.kicker{ font-size:22px; letter-spacing:.24em; text-transform:uppercase; color:var(--amber); }
+.abs{ position:absolute; }
+.print{ position:absolute; background:#f4efe6; padding:12px 12px 40px; box-shadow:0 30px 60px rgba(0,0,0,.45); }
+.print img{ display:block; width:100%; height:100%; object-fit:cover; }
+.card{ position:absolute; width:416px; height:256px; border-radius:10px; overflow:hidden; background:#241619; box-shadow:0 18px 40px rgba(0,0,0,.45); border:1px solid rgba(214,201,179,.12); }
+.card .bar{ height:22px; background:#1d1317; display:flex; align-items:center; gap:6px; padding:0 10px; font-size:12px; color:var(--muted); }
+.card .bar i{ width:7px; height:7px; border-radius:50%; background:rgba(247,244,240,.25); display:inline-block; }
+.card .bar span{ margin-left:8px; letter-spacing:.04em; }
+.card .view{ position:relative; width:416px; height:234px; overflow:hidden; background:#faf8f5; }
+.card .view img{ position:absolute; left:0; top:0; width:416px; height:auto; }
+#browser{ position:absolute; left:160px; top:66px; width:1600px; height:948px; border-radius:14px; overflow:hidden; background:#241619;
+  box-shadow:0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(214,201,179,.12); transform-origin:0 0; }
+#bbar{ height:48px; background:#1d1317; display:flex; align-items:center; padding:0 20px; position:relative; }
+#bbar .dots{ display:flex; gap:9px; } #bbar .dots i{ width:13px; height:13px; border-radius:50%; display:inline-block; }
+#url{ position:absolute; left:50%; top:9px; transform:translateX(-50%); width:760px; height:30px; border-radius:8px; background:#2e2026; display:flex; align-items:center; justify-content:center; gap:9px; font-size:16px; color:var(--light); }
+#url svg{ width:13px; height:13px; opacity:.7; } #url .path{ color:var(--muted); }
+#content{ position:relative; width:1600px; height:900px; overflow:hidden; background:#faf8f5; }
+#content > img{ position:absolute; left:0; top:0; width:1600px; height:auto; }
+#cursor{ position:absolute; left:0; top:0; width:26px; height:34px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); transform-origin:2px 2px; z-index:3; }
+#ripple{ position:absolute; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; border:3px solid var(--amber); opacity:0; z-index:3; }
+#chip{ position:absolute; left:190px; top:936px; display:flex; align-items:center; gap:14px; padding:12px 24px 12px 20px; border-radius:999px; background:rgba(23,14,17,.88); border:1px solid rgba(214,201,179,.18); font-size:24px; }
+#chip b{ color:var(--amber); font-size:20px; letter-spacing:.08em; }
+#callout{ position:absolute; left:190px; top:842px; padding:14px 28px 18px; border-radius:12px; background:var(--wine); box-shadow:0 16px 36px rgba(0,0,0,.4); font-size:46px; line-height:1.05; white-space:nowrap; }
+#phone{ position:absolute; left:0; top:0; width:430px; height:890px; border-radius:62px; background:#0e090b; padding:20px; box-shadow:0 40px 90px rgba(0,0,0,.6), inset 0 0 0 2px rgba(214,201,179,.18); transform-origin:0 0; }
+#phone .screen{ position:relative; width:390px; height:844px; border-radius:44px; overflow:hidden; background:#faf8f5; }
+#phone .screen img{ position:absolute; inset:0; width:390px; height:844px; }
+#phone .island{ position:absolute; left:50%; top:30px; width:120px; height:34px; margin-left:-60px; border-radius:20px; background:#0e090b; z-index:2; }
+</style></head>
+<body><div id="stage">
+  <div id="hook" class="abs" style="inset:0">
+    <div class="abs" style="left:140px; top:330px; width:820px;">
+      <div class="kicker" id="hk">Central Asian Museum · Leh</div>
+      <div class="serif" id="hh" style="font-size:112px; line-height:1.0; margin-top:26px;">The museum was<br>built by hand.</div>
+    </div>
+    <div class="print" id="p1" style="left:1090px; top:150px; width:360px; height:496px;"><img src="tibetan-walls.webp" alt=""></div>
+    <div class="print" id="p2" style="left:1340px; top:300px; width:440px; height:368px;"><img src="timber-frame.webp" alt=""></div>
+    <div class="print" id="p3" style="left:1150px; top:600px; width:420px; height:352px;"><img src="stone-walls-2008.webp" alt=""></div>
+  </div>
+  <div id="wall" class="abs" style="inset:0">
+    <div class="serif abs" id="wt" style="left:0; right:0; top:120px; text-align:center; font-size:116px; line-height:1;">So was its website.</div>
+    <div id="cards"></div>
+    <div class="abs" id="wl" style="left:0; right:0; top:930px; text-align:center; font-size:28px; letter-spacing:.06em; color:var(--muted);"><span style="color:var(--amber)">centralasianmuseum.org</span> &nbsp;·&nbsp; seven pages</div>
+  </div>
+  <div id="browser" style="display:none">
+    <div id="bbar"><div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+      <div id="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>centralasianmuseum.org</span><span class="path" id="upath"></span></div></div>
+    <div id="content"><img id="pa" alt=""><img id="pb" alt=""><div id="ripple"></div>
+      <svg id="cursor" viewBox="0 0 26 34"><path d="M2 2 L2 27 L8.6 21 L13 31.5 L17.2 29.7 L12.9 19.6 L21.8 19.6 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div id="phone" style="display:none"><div class="screen"><div class="island"></div><img src="phone.webp" alt=""></div></div>
+  <div id="chip" style="opacity:0"><b id="chipn">01</b><span id="chipt">Home</span></div>
+  <div id="callout" class="serif" style="opacity:0"></div>
+  <div id="outro" class="abs" style="left:130px; top:150px; width:640px; display:none">
+    <div class="serif" id="on" style="font-size:78px; line-height:1;">Website by</div>
+    <img id="ol" src="logo.webp" alt="" style="width:400px; height:auto; margin-top:34px; display:block;">
+    <div id="orule" style="width:96px; height:3px; background:var(--amber); margin-top:44px; transform-origin:0 50%;"></div>
+    <div id="ou" style="margin-top:40px; font-size:36px;">centralasianmuseum.org</div>
+  </div>
+</div>
+<script>
+// The cut: the original runs 35.4 s on a 100 bpm grid; this one keeps every scene at roughly half the time.
+const K = .55;                                   // hook and wall timings, scaled
+const PAGES = [ // id, seconds on screen, chip, url path
+  ["home", 2.6, "Home", ""], ["news", 1.3, "News & Events", "/news-events"], ["about", 1.3, "About", "/about"],
+  ["building", 1.3, "The Building", "/about/building"], ["complex", 1.8, "Museum Complex", "/complex"],
+  ["collections", 1.8, "Collections", "/collections"], ["contact", 1.3, "Contact", "/contact"] ];
+const T = { hook: 0, wall: 3 * K, home: 6 * K };
+let at = T.home; const SCENES = PAGES.map(([id, d, chip, path]) => { const s = { id, d, chip, path, start: at }; at += d; return s; });
+T.phone = at; T.outro = T.phone + 1.8; const DUR = T.outro + 2.4;
+const CALLOUTS = [ ["complex", "An interactive map of the complex."], ["collections", "Twelve categories, one index."] ];
+const CARDS = [ ["home","Home"], ["news","News & Events"], ["about","About"], ["building","The Building"], ["complex","Museum Complex"], ["collections","Collections"], ["contact","Contact"] ];
+let META = {};
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, x) => a + (b - a) * x;
+const eOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const eInOut = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+function bezier(x1, y1, x2, y2){ return x => { x = clamp(x); let t = x; for (let i = 0; i < 8; i++){ const cx = 3*x1*t*(1-t)*(1-t) + 3*x2*t*t*(1-t) + t*t*t - x; const dx = 3*x1*(1-t)*(1-t) + 6*(x2-x1)*t*(1-t) + 3*(1-x2)*t*t; if (Math.abs(dx) < 1e-6) break; t = clamp(t - cx/dx); } return 3*y1*t*(1-t)*(1-t) + 3*y2*t*t*(1-t) + t*t*t; }; }
+const SITE = bezier(.77, 0, .18, 1);
+const rise = (el, t, t0, dur = .4, dy = 30) => { const p = eOut((t - t0) / dur); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)`; };
+const out = (el, t, t0, dur = .25) => { const o = 1 - eOut((t - t0) / dur); el.style.opacity = Math.min(+el.style.opacity, o); };
+const pageSrc = (id) => `w-${id}.webp`;
+function wipe(el, x, band = 110, top = 0){
+  const p = SITE(x), h = 900, r = top + p * (h - top), f = Math.max(0, Math.min(band, 2 * (r - top), 2 * (h - r)));
+  el.style.maskImage = el.style.webkitMaskImage = p >= 1 ? "none" : `linear-gradient(to bottom, #000 ${Math.max(top, r - f / 2)}px, transparent ${Math.max(top, r - f / 2) + Math.max(1, f)}px)`;
+}
+// each page scrolls down its length, then back up to the menu, where the pointer clicks through to the next
+function scrollFor(img, f){
+  const travel = img.naturalWidth ? Math.min(1500, Math.max(0, img.naturalHeight * 1600 / img.naturalWidth - 900)) : 0;
+  const pr = f < .5 ? eInOut(f / .5) : f < .56 ? 1 : 1 - eInOut((f - .56) / .26);
+  return -travel * pr;
+}
+
+const cardHost = $("cards");
+CARDS.forEach(([id, name], k) => {
+  const row = k < 4 ? 0 : 1, col = row ? k - 4 : k, x = row ? 86 + 222 + col * 444 : 86 + col * 444, y = 330 + row * 286;
+  const c = document.createElement("div"); c.className = "card"; c.id = "card-" + id; c.style.left = x + "px"; c.style.top = y + "px";
+  c.innerHTML = `<div class="bar"><i></i><i></i><i></i><span>${name}</span></div><div class="view"><img src="${pageSrc(id)}" alt=""></div>`;
+  cardHost.appendChild(c);
+});
+
+function render(t){
+  // hook
+  $("hook").style.display = t < T.wall + .1 ? "block" : "none";
+  rise($("hk"), t, .08, .45); rise($("hh"), t, .16, .5, 40);
+  [["p1", .3, -5], ["p2", .48, 4], ["p3", .66, -2]].forEach(([id, t0, rot]) => {
+    const el = $(id), p = eOut((t - t0) / .45);
+    el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * -70}px) rotate(${rot + (1 - p) * rot * 1.5}deg) scale(${lerp(1.08, 1, p)})`;
+    out(el, t, T.wall - .22, .22);
+  });
+  ["hk", "hh"].forEach((id) => out($(id), t, T.wall - .22, .22));
+  // wall
+  $("wall").style.display = t >= T.wall - .05 && t < T.home + .05 ? "block" : "none";
+  rise($("wt"), t, T.wall + .05, .45, 34); rise($("wl"), t, T.wall + .45, .4);
+  ["wt", "wl"].forEach((id) => out($(id), t, T.home - .4, .25));
+  CARDS.forEach(([id], k) => {
+    const c = $("card-" + id), p = eOut((t - (T.wall + .12 + k * .06)) / .4);
+    c.style.opacity = p; c.style.transform = `translateY(${(1 - p) * 40}px) scale(${lerp(.92, 1, p)})`;
+    const img = c.querySelector(".view img");
+    if (img.naturalHeight && id !== "home") { const h = img.naturalHeight * 416 / img.naturalWidth, travel = Math.max(0, h - 234);
+      img.style.transform = `translateY(${-travel * eInOut((t - (T.wall + .4 + k * .04)) / 1.2)}px)`; }
+    if (id !== "home") c.style.opacity = Math.min(p, 1 - eOut((t - (T.home - .55 + k * .015)) / .28));
+    else c.style.visibility = t >= T.home - .55 ? "hidden" : "visible";
+  });
+  // the browser grows out of the Home card, tours the site, then steps back for the phone and the outro
+  const br = $("browser"); br.style.display = t >= T.home - .55 ? "block" : "none";
+  let bx = 160, by = 66, bs = 1;
+  if (t < T.home) { const z = SITE((t - (T.home - .55)) / .55), cs = 416 / 1600; bs = lerp(cs, 1, z); bx = lerp(86, 160, z); by = lerp(330 - 48 * cs + 22, 66, z); }
+  if (t >= T.phone) { const z = SITE((t - T.phone) / .6); bs = lerp(1, .72, z); bx = lerp(160, 134, z); by = lerp(66, 220, z); }
+  if (t >= T.outro) { const z = SITE((t - T.outro) / .7); bs = lerp(.72, .5, z); bx = lerp(134, 830, z); by = lerp(220, 260, z); }
+  br.style.transform = `translate(${bx - 160}px, ${by - 66}px) scale(${bs})`;
+  const pa = $("pa"), pb = $("pb"), cur = $("cursor"), rip = $("ripple");
+  let sc = SCENES[0]; for (const s of SCENES) if (t >= s.start) sc = s;
+  if (t < T.phone) {
+    const f = clamp((t - sc.start) / sc.d), idx = SCENES.indexOf(sc), prev = SCENES[idx - 1];
+    if (pb.getAttribute("src") !== pageSrc(sc.id)) pb.src = pageSrc(sc.id);
+    pb.style.transform = `translateY(${scrollFor(pb, f)}px)`;
+    if (prev && t - sc.start < .45) { if (pa.getAttribute("src") !== pageSrc(prev.id)) pa.src = pageSrc(prev.id); pa.style.display = "block"; pa.style.transform = "none";
+      wipe(pb, (t - sc.start) / .45, 110, 140); pa.style.filter = `brightness(${1 - .22 * SITE((t - sc.start) / .45)})`; }
+    else { pa.style.display = "none"; wipe(pb, 1); }
+    $("upath").textContent = sc.path;
+    // the recorded pointer, time-scaled to this cut; the click lands at the same point of the page's time
+    const m = META[sc.id];
+    if (m) { const od = m.n / 30, oi = Math.min(m.c.length - 1, Math.floor(f * od * 15)), c = m.c[oi]; let press = 1, rp = 0;
+      for (const ct of m.k) { const d = (t - sc.start) - ct * sc.d / od; if (d >= 0 && d < .3) { rp = d / .3; press = d < .08 ? .86 : 1; } }
+      cur.style.display = "block"; cur.style.transform = `translate(${c[0] - 2}px, ${c[1] - 2}px) scale(${press})`;
+      rip.style.left = c[0] + "px"; rip.style.top = c[1] + "px"; rip.style.opacity = rp ? (1 - rp) * .9 : 0; rip.style.transform = `scale(${.4 + rp * 1.2})`; }
+  } else {
+    if (pb.getAttribute("src") !== pageSrc("home")) pb.src = pageSrc("home");
+    pb.style.transform = "none"; pa.style.display = "none"; wipe(pb, 1);
+    $("upath").textContent = ""; cur.style.display = "none"; rip.style.opacity = 0;
+  }
+  // the chip: page number and name
+  const chip = $("chip");
+  if (t >= T.home && t < T.phone) { const idx = SCENES.indexOf(sc); $("chipn").textContent = String(idx + 1).padStart(2, "0"); $("chipt").textContent = sc.chip;
+    const p = eOut((t - sc.start - .08) / .22); chip.style.opacity = p; chip.style.transform = `translateY(${(1 - p) * 14}px)`;
+    const next = SCENES[idx + 1]; if (next && t > next.start - .1) chip.style.opacity = 1 - eOut((t - (next.start - .1)) / .1);
+    if (!next && t > T.phone - .12) chip.style.opacity = 1 - eOut((t - (T.phone - .12)) / .12);
+  } else chip.style.opacity = 0;
+  // callouts
+  const co = $("callout"); let shown = false;
+  const marks = CALLOUTS.map(([id, text]) => { const s = SCENES.find((x) => x.id === id); return [s.start + .3, s.start + s.d - .05, text]; });
+  marks.push([T.phone + .2, T.outro - .05, "And on every phone."]);
+  for (const [a, b, text] of marks) if (t >= a - .02 && t < b) { shown = true; co.textContent = text; rise(co, t, a, .3, 18); out(co, t, b - .2, .2);
+    if (text.startsWith("And on")) { co.style.left = "134px"; co.style.top = "932px"; } else { co.style.left = "190px"; co.style.top = "842px"; } }
+  if (!shown) co.style.opacity = 0;
+  // phone
+  const ph = $("phone"); ph.style.display = t >= T.phone - .05 ? "block" : "none";
+  if (t >= T.phone - .05) { const z = SITE((t - T.phone) / .7); let px = lerp(2000, 1330, z), py = 95, ps = 1;
+    if (t >= T.outro) { const q = SITE((t - T.outro) / .7); px = lerp(1330, 1500, q); py = lerp(95, 300, q); ps = lerp(1, .74, q); }
+    ph.style.transform = `translate(${px}px, ${py}px) scale(${ps})`; }
+  // outro
+  const o = $("outro"); o.style.display = t >= T.outro ? "block" : "none";
+  if (t >= T.outro) { rise($("on"), t, T.outro + .3, .5, 30); rise($("ol"), t, T.outro + .5, .55, 30);
+    const r = $("orule"); r.style.opacity = eOut((t - (T.outro + .75)) / .4); r.style.transform = `scaleX(${eOut((t - (T.outro + .75)) / .45)})`;
+    rise($("ou"), t, T.outro + .85, .45); }
+}
+
+// fit the stage into the card, and play while the parent asks
+const stage = $("stage");
+const fit = () => { const k = Math.max(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`; };
+addEventListener("resize", fit); fit();
+let raf = 0, t0 = 0;
+const loop = (now) => { raf = requestAnimationFrame(loop); render(((now - t0) / 1000) % DUR); };
+const ready = (async () => {
+  try { META = await fetch("cursor.json").then((r) => r.json()); } catch {}
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  [...new Set(PAGES.map(([id]) => pageSrc(id)))].forEach((s) => { const i = new Image(); i.src = s; });
+  render(0);
+})();
+addEventListener("message", (e) => {
+  if (e.data === "play") ready.then(() => { if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(loop); } parent.postMessage("cam-playing", "*"); });
+  if (e.data === "stop") { cancelAnimationFrame(raf); raf = 0; }
+});
+if (location.search.includes("autoplay")) ready.then(() => { t0 = performance.now(); raf = requestAnimationFrame(loop); });
+</script>
+</body></html>

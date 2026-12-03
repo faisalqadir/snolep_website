@@ -422,16 +422,10 @@
   /* the rosettes: the designers' snow-leopard marks, used sparingly (the four habits, the cards still waiting for their pictures) */
   .traits img.n { width: 44px; height: auto; margin-bottom: 10px; border: 0; border-radius: 0; background: none; }
   .card .plate { gap: 14px; align-content: center; }
-  /* the museum card: on hover a small browser tours the real site, page by page (about 140 KB,
-     loaded on the first hover only) */
-  .cam { position: absolute; inset: 0; display: flex; flex-direction: column; background: #faf8f5; opacity: 0; transition: opacity .35s ease; }
-  .cam.on { opacity: 1; }
-  .cam-bar { flex: none; height: 26px; display: flex; align-items: center; gap: 5px; padding: 0 10px; background: #1d1317; }
-  .cam-bar i { width: 7px; height: 7px; border-radius: 50%; background: rgba(247, 244, 240, .25); }
-  .cam-bar span { margin: 0 auto; padding-right: 30px; font: 500 11px/1 var(--body); color: #f7f4f0; }
-  .cam-bar b { font-weight: 500; color: rgba(247, 244, 240, .6); }
-  .cam-view { position: relative; flex: 1; overflow: hidden; }
-  .card .shot .cam-view img { position: absolute; left: 0; top: 0; width: 100%; height: auto; transition: none; transform: translateY(var(--y, 0)); }
+  /* the museum card: on hover it plays a short, light cut of the museum's website film (reel/cam,
+     about 330 KB, loaded on the first hover only) */
+  .card .shot iframe.cam { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity .3s ease; background: #2c1c22; }
+  .card .shot iframe.cam.on { opacity: 1; }
   .card.has-seq:hover .shot > img, .card.has-seq:focus-within .shot > img { top: 0; transform: none; transition: none; }
   .card .shot.plate img.ros, .card:hover .shot.plate img.ros { position: static; width: clamp(56px, 6vw, 84px); height: auto; top: auto; transform: none; transition: none; }
   @media (max-width: 640px) { .traits img.n { width: 36px; margin-bottom: 0; } }
@@ -556,10 +550,7 @@
         </article>
         <article class="card">
           <div class="shot cam-shot"><img src="./img/work-museum.webp" width="1152" height="3120" loading="lazy" alt="Central Asian Museum website: A museum at the crossroads of Central Asia and Ladakh">
-            <div class="cam" aria-hidden="true">
-              <div class="cam-bar"><i></i><i></i><i></i><span>centralasianmuseum.org<b></b></span></div>
-              <div class="cam-view"><img data-src="./img/cam/home.webp" data-path="" alt=""><img data-src="./img/cam/complex.webp" data-path="/complex" alt=""><img data-src="./img/cam/collections.webp" data-path="/collections" alt=""><img data-src="./img/cam/contact.webp" data-path="/contact" alt=""></div>
-            </div></div>
+            <iframe class="cam" title="" aria-hidden="true" tabindex="-1" data-src="./reel/cam/index.html"></iframe></div>
           <div class="meta"><h3>Websites with a CMS</h3><p>Sites for museums, hotels and institutions that their own staff keep up to date: rooms, collections, hours and news, without calling a developer.</p><p class="eg">Built for the <a href="https://centralasianmuseum.org/" target="_blank" rel="noopener">Central Asian Museum <i aria-hidden="true">↗</i></a></p></div>
         </article>
         <article class="card">
@@ -1077,31 +1068,18 @@
   })();
 </script>
 <script>
-  // the museum card: while the pointer is on it, scroll each page of the real site, then wipe to the next
+  // the museum card: while the pointer is on it, play the film cut in its frame; leave, and it stops
   (() => {
-    const cam = document.querySelector('.cam'); if (!cam) return;
-    const card = cam.closest('.card'), view = cam.querySelector('.cam-view'), pages = [...view.querySelectorAll('img')], path = cam.querySelector('.cam-bar b');
+    const cam = document.querySelector('iframe.cam'); if (!cam) return;
+    const card = cam.closest('.card');
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     card.classList.add('has-seq');
-    const PAGE = 3.2, WIPE = .55, ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-    let raf = 0, t0 = 0, loaded = false;
-    const load = () => { if (loaded) return; loaded = true; pages.forEach((i) => { i.src = i.dataset.src; }); };
-    const frame = (now) => {
-      raf = requestAnimationFrame(frame);
-      const t = (now - t0) / 1000, n = pages.length, k = Math.floor(t / PAGE) % n, f = (t % PAGE) / PAGE, H = view.clientHeight;
-      pages.forEach((img, i) => {
-        const travel = Math.max(0, img.clientHeight - H);
-        if (i === k) {
-          img.style.zIndex = 2; img.style.setProperty('--y', `${-travel * ease(Math.min(1, f / .8))}px`);
-          const w = Math.min(1, (t % PAGE) / WIPE), r = w * H, band = 60;     // the site's own feathered top-to-bottom wipe
-          img.style.maskImage = img.style.webkitMaskImage = t < PAGE && k === 0 ? 'none' : (w >= 1 ? 'none' : `linear-gradient(#000 ${r - band / 2}px, transparent ${r + band / 2}px)`);
-          path.textContent = img.dataset.path;
-        } else if (i === (k + n - 1) % n) { img.style.zIndex = 1; img.style.maskImage = img.style.webkitMaskImage = 'none'; }
-        else img.style.zIndex = 0;
-      });
-    };
-    card.addEventListener('pointerenter', () => { load(); t0 = performance.now(); pages.forEach((i) => i.style.setProperty('--y', '0px')); cam.classList.add('on'); if (!raf) raf = requestAnimationFrame(frame); });
-    card.addEventListener('pointerleave', () => { cam.classList.remove('on'); setTimeout(() => { if (!cam.classList.contains('on')) { cancelAnimationFrame(raf); raf = 0; } }, 400); });
+    let inside = false;
+    const send = (m) => { try { cam.contentWindow.postMessage(m, '*'); } catch {} };
+    addEventListener('message', (e) => { if (e.source === cam.contentWindow && e.data === 'cam-playing' && inside) cam.classList.add('on'); });
+    cam.addEventListener('load', () => { if (inside) send('play'); });
+    card.addEventListener('pointerenter', () => { inside = true; if (!cam.src) cam.src = cam.dataset.src; else send('play'); });
+    card.addEventListener('pointerleave', () => { inside = false; cam.classList.remove('on'); setTimeout(() => { if (!inside) send('stop'); }, 320); });
   })();
 </script>
 </body>
